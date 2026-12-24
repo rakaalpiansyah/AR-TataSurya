@@ -3,6 +3,7 @@ import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 import '../models/planet.dart';
 import '../data/planet_data.dart';
+import '../data/planet_selection.dart';
 import '../widgets/planet_info_card.dart';
 
 class ArViewerScreen extends StatefulWidget {
@@ -196,10 +197,9 @@ class _ArViewerScreenState extends State<ArViewerScreen> {
               JavascriptChannel(
                 'PlanetClickChannel',
                 onMessageReceived: (message) {
-                  final name = message.message;
-                  final parsedIndex = int.tryParse(name);
-                  int index = parsedIndex ?? _getPlanetIndexFromName(name);
-                  if (index != -1) {
+                  if (!mounted) return;
+                  final index = planetIndexFromMessage(message.message);
+                  if (index != null) {
                     _focusPlanet(index);
                   }
                 },
@@ -357,38 +357,6 @@ class _ArViewerScreenState extends State<ArViewerScreen> {
         },
       ),
     );
-  }
-
-  // Deteksi planet dari nama mesh/material/node di solar-ar.glb.
-  int _getPlanetIndexFromName(String rawName) {
-    final name = rawName.toLowerCase();
-    // Nama mesh Bahasa Indonesia dari model profesional.
-    if (name.contains('merkurius')) return 2;
-    if (name.contains('venus')) return 3;
-    if (name.contains('bumi') || name.contains('erath')) return 4;
-    if (name.contains('bulan')) return 5;
-    if (name.contains('mars')) return 6;
-    if (name.contains('jupiter')) return 7;
-    if (name.contains('saturnus')) return 8;
-    if (name.contains('uranus')) return 9;
-    if (name.contains('neptunus') ||
-        name.contains('neptune') ||
-        name.contains('neptune_25')) {
-      return 10;
-    }
-    // Nama material/node Matahari
-    if (name == 'sun' ||
-        name.contains('matahari') ||
-        name.contains('emisi') ||
-        name.contains('solar')) {
-      return 1;
-    }
-    // Fallback nama Inggris
-    if (name.contains('mercury')) return 2;
-    if (name.contains('earth')) return 4;
-    if (name.contains('moon')) return 5;
-    if (name.contains('saturn')) return 8;
-    return -1;
   }
 }
 
